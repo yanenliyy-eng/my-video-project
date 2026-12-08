@@ -1,7 +1,7 @@
 [build]
-base = "my-reel"
-command = "npx remotion bundle"
-publish = "build"
+base = ""
+command = "cd my-reel && npx remotion bundle"
+publish = "my-reel/build"
 
 [[redirects]]
 from = "/*"
