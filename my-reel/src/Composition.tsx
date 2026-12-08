@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { AbsoluteFill, Img, staticFile, useCurrentFrame, interpolate, spring, useVideoConfig, Audio, Sequence } from 'remotion';
 
 export type MyCompositionProps = {
