@@ -1,0 +1,9 @@
+[build]
+base = "my-reel"
+command = "npx remotion bundle"
+publish = "build"
+
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200
