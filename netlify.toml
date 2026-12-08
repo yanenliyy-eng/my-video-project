@@ -1,9 +1,4 @@
 [build]
-base = ""
-command = "cd my-reel && npx remotion bundle"
-publish = "my-reel/build"
-
-[[redirects]]
-from = "/*"
-to = "/index.html"
-status = 200
+  base = "my-reel"
+  command = "npm run vite:build"
+  publish = "dist"
