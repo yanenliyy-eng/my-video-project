@@ -1,3 +1,4 @@
 [build]
+  base = "my-reel"
   command = "npm run vite:build"
   publish = "dist"
