@@ -62,14 +62,15 @@ export const App = () => {
       const { getBlob } = await renderMediaOnWeb({
         composition: {
           component: MyComposition,
-          durationInFrames: 500, // 必须和 Player 保持一致
-          fps: 30,               // 必须和 Player 保持一致
-          width: 1080,           // 必须和 Player 保持一致
-          height: 1920,          // 必须和 Player 保持一致
+          durationInFrames: 500, 
+          fps: 30,               
+          width: 1080,           
+          height: 1920,          
           id: 'my-travel-reel',
+          defaultProps: { photos: [] }, // 👈 新增这行
+          inputProps: { photos: userPhotos }, // 👈 移到这里面
         },
-        inputProps: { photos: userPhotos }, // 传入照片数据
-        videoBitrate: 'high',  // 视频画质
+        videoBitrate: 'high',
       });
 
       // 2. 获取生成的视频文件
