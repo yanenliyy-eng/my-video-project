@@ -60,18 +60,18 @@ export const App = () => {
     try {
       // 1. 在浏览器中直接渲染视频
       const { getBlob } = await renderMediaOnWeb({
-        composition: {
-          component: MyComposition,
-          durationInFrames: 500, 
-          fps: 30,               
-          width: 1080,           
-          height: 1920,          
-          id: 'my-travel-reel',
-          defaultProps: { photos: [] }, // 👈 新增这行
-          inputProps: { photos: userPhotos }, // 👈 移到这里面
-        },
-        videoBitrate: 'high',
-      });
+  composition: {
+    component: MyComposition,
+    durationInFrames: 500,
+    fps: 30,
+    width: 1080,
+    height: 1920,
+    id: 'my-travel-reel',
+    defaultProps: { photos: [] },
+  },
+  inputProps: { photos: userPhotos }, // 👈 移到 composition 外面
+  videoBitrate: 'high',
+});
 
       // 2. 获取生成的视频文件
       const blob = await getBlob();
