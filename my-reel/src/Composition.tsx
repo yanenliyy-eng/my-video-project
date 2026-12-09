@@ -1,10 +1,42 @@
 
-import { AbsoluteFill, Img, staticFile, useCurrentFrame, interpolate, spring, useVideoConfig, Audio, Sequence } from 'remotion';
+import { AbsoluteFill, Img, staticFile, useCurrentFrame, interpolate, spring, useVideoConfig } from 'remotion';
+import { useEffect, useRef } from 'react';
 
 export type MyCompositionProps = {
   photos: string[];
 };
+// 独立的音频播放组件，专门用来处理 Remotion 的帧同步
+const AudioPlayback = ({ 
+  frame, 
+  targetFrame, 
+  targetFrames, 
+  src, 
+  volume 
+}: { 
+  frame: number; 
+  targetFrame?: number; 
+  targetFrames?: number[]; 
+  src: string; 
+  volume: number;
+}) => {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  useEffect(() => {
+    const isHit = (targetFrame !== undefined && frame === targetFrame) || 
+                  (targetFrames !== undefined && targetFrames.includes(frame));
+                  
+    if (isHit) {
+      if (!audioRef.current) {
+        audioRef.current = new Audio(staticFile(src));
+      }
+      audioRef.current.currentTime = 0;
+      audioRef.current.volume = volume;
+      audioRef.current.play().catch(err => console.log("音频播放被拦截:", err));
+    }
+  }, [frame, targetFrame, targetFrames, src, volume]);
+
+  return null; 
+};
 export const MyComposition = ({ photos = [] }: MyCompositionProps) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -55,17 +87,11 @@ export const MyComposition = ({ photos = [] }: MyCompositionProps) => {
   return (
     <AbsoluteFill style={{ backgroundColor: 'black' }}>
 
-       {/* 👇 1. 胶片盘卡入的声音 👇 */}
-      <Sequence from={INSERT_END} durationInFrames={30}>
-        <Audio src={staticFile('sfx_insert.mp3')} volume={0.8} />
-      </Sequence>
+      {/* 1. 胶卷盘卡入的声音 */}
+      <AudioPlayback frame={frame} targetFrame={INSERT_END} src="sfx_insert.mp3" volume={0.8} />
 
-      {/* 👇 2. 机械按钮的咔哒声 👇 */}
-      {clickFrames.map((clickFrame, i) => (
-        <Sequence key={i} from={clickFrame} durationInFrames={20}>
-          <Audio src={staticFile('sfx_click.mp3')} volume={1} />
-        </Sequence>
-      ))}
+      {/* 2. 机械按钮的咔哒声 */}
+      <AudioPlayback frame={frame} targetFrames={clickFrames} src="sfx_click.mp3" volume={1} />
 
       {/* 下面是你原本的 <Img src={staticFile('bg.jpg')} ... /> 代码，不要动 */}     
       <Img src={staticFile('bg.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', opacity: bgOpacity }} />
