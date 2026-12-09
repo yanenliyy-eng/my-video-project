@@ -88,7 +88,12 @@ export const MyComposition = ({ photos = [] }: MyCompositionProps) => {
     <AbsoluteFill style={{ backgroundColor: 'black' }}>
 
       {/* 1. 胶卷盘卡入的声音 */}
-      <AudioPlayback frame={frame} targetFrame={INSERT_END} src="sfx_insert.mp3" volume={0.8} />
+<AudioPlayback 
+  frame={frame} 
+  targetFrame={INSERT_END - 5}  // 👈 就在这里减去 5 帧（或者 3、8，看你感觉）
+  src="sfx_insert.mp3" 
+  volume={0.8} 
+/>
 
       {/* 2. 机械按钮的咔哒声 */}
       <AudioPlayback frame={frame} targetFrames={clickFrames} src="sfx_click.mp3" volume={1} />
