@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { staticFile } from 'remotion';
-import { Player } from '@remotion/player';
+import { Player, PlayerRef } from '@remotion/player';
 import { MyComposition } from './Composition';
+import { renderMediaOnWeb } from '@remotion/web-renderer';
 
 export const App = () => {
   const [userPhotos, setUserPhotos] = useState<string[]>([]);
@@ -10,8 +11,9 @@ export const App = () => {
   const [isEnded, setIsEnded] = useState(false); 
   const [showGallery, setShowGallery] = useState(false); 
   const [replaceIndex, setReplaceIndex] = useState<number | null>(null); 
+  const [isDownloading, setIsDownloading] = useState(false); // 新增：下载 Loading 状态
   
-  const playerRef = useRef<any>(null);
+  const playerRef = useRef<PlayerRef>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -54,35 +56,39 @@ export const App = () => {
   };
 
   const handleDownload = async () => {
+    setIsDownloading(true);
     try {
-      const canvas = playerRef.current?.querySelector('canvas');
-      if (!canvas) return;
+      // 1. 在浏览器中直接渲染视频
+      const { getBlob } = await renderMediaOnWeb({
+        composition: {
+          component: MyComposition,
+          durationInFrames: 500, // 必须和 Player 保持一致
+          fps: 30,               // 必须和 Player 保持一致
+          width: 1080,           // 必须和 Player 保持一致
+          height: 1920,          // 必须和 Player 保持一致
+          id: 'my-travel-reel',
+        },
+        inputProps: { photos: userPhotos }, // 传入照片数据
+        videoBitrate: 'high',  // 视频画质
+      });
 
-      const stream = canvas.captureStream(30);
-      const mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm; codecs=vp9' });
-      const chunks: BlobPart[] = [];
+      // 2. 获取生成的视频文件
+      const blob = await getBlob();
 
-      mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
-      mediaRecorder.onstop = () => {
-        const blob = new Blob(chunks, { type: 'video/webm' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = '我的旅行回忆胶片.webm'; 
-        a.click();
-        URL.revokeObjectURL(url);
-      };
-
-      playerRef.current.seekTo(0);
-      mediaRecorder.start();
-      playerRef.current.play();
-
-      setTimeout(() => {
-        mediaRecorder.stop();
-        playerRef.current.pause();
-      }, 19000); 
+      // 3. 触发下载
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '我的旅行回忆胶片.mp4'; // 改成 mp4 格式
+      a.click();
+      
+      // 4. 释放内存
+      URL.revokeObjectURL(url);
     } catch (error) {
-      console.error(error);
+      console.error('视频生成失败:', error);
+      alert('生成视频失败，请确保使用的是最新版 Chrome 浏览器。');
+    } finally {
+      setIsDownloading(false);
     }
   };
 
@@ -92,7 +98,7 @@ export const App = () => {
       <div style={{ width: '100vw', height: '100vh', backgroundColor: '#000', display: 'flex', justifyContent: 'center', position: 'relative' }}>
         
         <Player
-          ref={playerRef as any}
+          ref={playerRef}
           component={MyComposition}
           inputProps={{ photos: userPhotos.length === 14 ? userPhotos : [] }}
           durationInFrames={500}
@@ -118,9 +124,10 @@ export const App = () => {
           
           <button 
             onClick={handleDownload}
-            style={{ flex: 1, padding: '14px 0', borderRadius: '30px', backgroundColor: 'rgba(255, 255, 255, 0.9)', color: '#333', border: 'none', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)' }}
+            disabled={isDownloading}
+            style={{ flex: 1, padding: '14px 0', borderRadius: '30px', backgroundColor: isDownloading ? '#999' : 'rgba(255, 255, 255, 0.9)', color: '#333', border: 'none', cursor: isDownloading ? 'wait' : 'pointer', fontWeight: 'bold', fontSize: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)' }}
           >
-            下载视频
+            {isDownloading ? '正在生成...' : '下载视频'}
           </button>
         </div>
 
