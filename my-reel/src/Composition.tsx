@@ -71,7 +71,7 @@ export const MyComposition = ({ photos = [] }: MyCompositionProps) => {
 
       {/* 文字标题 */}
       {frame >= INSERT_END && (
-        <div style={{ position: 'absolute', top: '12%', width: '100%', textAlign: 'center', zIndex: 5, opacity: spring({ frame: frame - INSERT_END, fps, config: { damping: 15 } }), transform: `translateY(${interpolate(spring({ frame: frame - INSERT_END, fps, config: { damping: 15 } }), [0, 1], [20, 0])}px)` }}>
+        <div style={{ position: 'absolute', top: '8%', width: '100%', textAlign: 'center', zIndex: 5, opacity: spring({ frame: frame - INSERT_END, fps, config: { damping: 15 } }), transform: `translateY(${interpolate(spring({ frame: frame - INSERT_END, fps, config: { damping: 15 } }), [0, 1], [20, 0])}px)` }}>
           <div style={{ display: 'flex', flexDirection: 'column', fontFamily: '"Courier New", Courier, monospace', fontSize: '72px', color: '#1E90FF', letterSpacing: '6px', fontWeight: 'bold', textTransform: 'uppercase', lineHeight: '1.2', textShadow: '0 0 15px rgba(30, 144, 255, 0.8)' }}>
             <span>Travel</span><span>Memories</span>
           </div>
