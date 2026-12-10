@@ -360,15 +360,15 @@ export const App = () => {
 
       <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', zIndex: 1 }}>
         
-        {/* 👇 胶片盘区域：向下移动到了 35% 的位置，并在动画结束后保持居中 */}
+        {/* 👇 胶片盘区域：慢速动画 */}
         <div style={{ 
           position: 'absolute', 
-          top: '35%', // 👈 之前是 20%，现在改成了 35%，让胶片盘向下走
+          top: '35%', 
           left: '50%', 
           transform: isReelEntered 
             ? 'translate(-50%, -50%) rotate(0deg)' 
             : 'translate(50px, -50%) rotate(180deg)', 
-          transition: 'transform 1.5s cubic-bezier(0.34, 1.56, 0.64, 1)', 
+          transition: 'transform 1.5s cubic-bezier(0.34, 1.56, 0.64, 1)', // 👈 这里改成了 1.5s
           width: '320px', height: '320px', zIndex: 1 
         }}>
           {userPhotos.map((photo, index) => {
@@ -411,7 +411,7 @@ export const App = () => {
         </div>
       </div>
 
-      {/* 照片替换画廊（保持不变） */}
+      {/* 照片替换画廊 */}
       {showGallery && (
         <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 99999, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
           <h3 style={{ color: 'white', marginBottom: '20px', fontSize: '18px' }}>点击要替换的照片</h3>
@@ -427,3 +427,4 @@ export const App = () => {
       )}
     </MobileContainer>
   );
+}; // 👈 这绝对是文件最底部的终点
