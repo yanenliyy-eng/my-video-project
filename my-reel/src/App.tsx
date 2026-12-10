@@ -141,12 +141,19 @@ export const App = () => {
   // 👇 全局手机竖屏容器包裹
   const MobileContainer = ({ children }: { children: React.ReactNode }) => (
     <div style={{ 
-      width: '100vw', height: '100vh', backgroundColor: '#111', 
-      display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' 
+      width: '100vw', 
+      height: '100dvh', // 👈 关键：用 dvh 替代 vh，适配手机浏览器底栏
+      minHeight: '100vh',
+      backgroundColor: '#1a0505', // 👈 兜底底色，和你的暗红色背景融合
+      display: 'flex', justifyContent: 'center', alignItems: 'center', 
+      overflow: 'hidden',
+      position: 'fixed', top: 0, left: 0 // 防止出现滚动条
     }}>
       <div style={{ 
-        width: '100%', maxWidth: '450px', height: '100%', maxHeight: '900px', 
-        position: 'relative', backgroundColor: '#000', overflow: 'hidden',
+        width: '100%', maxWidth: '450px', height: '100%', 
+        position: 'relative', 
+        backgroundColor: '#1a0505', // 👈 内层也铺满
+        overflow: 'hidden',
         boxShadow: '0 0 50px rgba(0,0,0,0.8)'
       }}>
         {children}
@@ -159,7 +166,15 @@ export const App = () => {
   if (screen === 'home') {
     return (
       <MobileContainer>
-        <img src={staticFile('home-bg.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 1, zIndex: 0 }} />
+        <img 
+          src={staticFile('home-bg.jpg')} 
+          style={{ 
+            position: 'absolute', top: 0, left: 0, 
+            width: '100%', height: '100%', 
+            objectFit: 'cover', opacity: 1, zIndex: 0,
+            paddingBottom: 'env(safe-area-inset-bottom)' // 👈 同样加上安全区
+          }} 
+        />
         
         <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           
@@ -318,7 +333,16 @@ export const App = () => {
   // ==========================================
   return (
     <MobileContainer>
-      <img src={staticFile('bg.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.8, zIndex: 0 }} />
+      <img 
+        src={staticFile('bg.jpg')} 
+        style={{ 
+          position: 'absolute', top: 0, left: 0, 
+          width: '100%', height: '100%', // 铺满
+          objectFit: 'cover', // 保持比例裁剪
+          opacity: 0.8, zIndex: 0,
+          paddingBottom: 'env(safe-area-inset-bottom)' // 👈 专门针对苹果手机底部黑条的安全区适配
+        }} 
+      />
       
       {/* 右上角返回主页按钮 */}
       <button 
