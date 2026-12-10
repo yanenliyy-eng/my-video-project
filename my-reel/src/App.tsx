@@ -71,6 +71,7 @@ export const App = () => {
   },
   inputProps: { photos: userPhotos }, // 👈 移到 composition 外面
   videoBitrate: 'high',
+  audioCodec: 'aac',
 });
 
       // 2. 获取生成的视频文件

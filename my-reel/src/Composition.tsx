@@ -1,42 +1,10 @@
-
-import { AbsoluteFill, Img, staticFile, useCurrentFrame, interpolate, spring, useVideoConfig } from 'remotion';
-import { useEffect, useRef } from 'react';
+import { AbsoluteFill, Img, staticFile, useCurrentFrame, interpolate, spring, useVideoConfig, Sequence } from 'remotion';
+import { Audio } from '@remotion/media';
 
 export type MyCompositionProps = {
   photos: string[];
 };
-// 独立的音频播放组件，专门用来处理 Remotion 的帧同步
-const AudioPlayback = ({ 
-  frame, 
-  targetFrame, 
-  targetFrames, 
-  src, 
-  volume 
-}: { 
-  frame: number; 
-  targetFrame?: number; 
-  targetFrames?: number[]; 
-  src: string; 
-  volume: number;
-}) => {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  useEffect(() => {
-    const isHit = (targetFrame !== undefined && frame === targetFrame) || 
-                  (targetFrames !== undefined && targetFrames.includes(frame));
-                  
-    if (isHit) {
-      if (!audioRef.current) {
-        audioRef.current = new Audio(staticFile(src));
-      }
-      audioRef.current.currentTime = 0;
-      audioRef.current.volume = volume;
-      audioRef.current.play().catch(err => console.log("音频播放被拦截:", err));
-    }
-  }, [frame, targetFrame, targetFrames, src, volume]);
-
-  return null; 
-};
 export const MyComposition = ({ photos = [] }: MyCompositionProps) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -79,7 +47,8 @@ export const MyComposition = ({ photos = [] }: MyCompositionProps) => {
   const finalRotation = interpolate(smoothRotation, [0, 1], [(currentStep - 1) * (360 / 14), currentStep * (360 / 14)], { extrapolateRight: 'clamp' });
 
   const buttonPush = frame < PLAY_START ? 0 : interpolate((frame - PLAY_START) % timePerPhoto, [0, 5, 15, 60], [0, -20, 0, 0], { extrapolateRight: 'clamp' });
-    // 👇 计算 6 次按钮按下的帧数（用于播放机械音）
+  
+  // 👇 计算 6 次按钮按下的帧数（用于播放机械音）
   const clickFrames = Array.from({ length: 6 }).map((_, i) => PLAY_START + i * timePerPhoto);
 
   const featherMask = 'linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)';
@@ -87,18 +56,17 @@ export const MyComposition = ({ photos = [] }: MyCompositionProps) => {
   return (
     <AbsoluteFill style={{ backgroundColor: 'black' }}>
 
-      {/* 1. 胶卷盘卡入的声音 */}
-<AudioPlayback 
-  frame={frame} 
-  targetFrame={INSERT_END - 5}  // 👈 就在这里减去 5 帧（或者 3、8，看你感觉）
-  src="sfx_insert.mp3" 
-  volume={0.8} 
-/>
+      {/* 1. 胶卷盘卡入的声音 (使用 Remotion 官方组件，确保导出视频有声音) */}
+      <Audio src={staticFile('sfx_insert.mp3')} from={INSERT_END - 5} volume={0.8} />
 
       {/* 2. 机械按钮的咔哒声 */}
-      <AudioPlayback frame={frame} targetFrames={clickFrames} src="sfx_click.mp3" volume={1} />
+      {clickFrames.map((clickFrame, i) => (
+        <Sequence key={i} from={clickFrame} durationInFrames={20}>
+          <Audio src={staticFile('sfx_click.mp3')} volume={1} />
+        </Sequence>
+      ))}
 
-      {/* 下面是你原本的 <Img src={staticFile('bg.jpg')} ... /> 代码，不要动 */}     
+      {/* 下面是你原本的 <Img src={staticFile('bg.jpg')} ... /> 代码 */}
       <Img src={staticFile('bg.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', opacity: bgOpacity }} />
 
       {/* 文字标题 */}
@@ -110,7 +78,7 @@ export const MyComposition = ({ photos = [] }: MyCompositionProps) => {
         </div>
       )}
 
-      {/* 双图放大展示区 (Z-index 提高到 15，防止被黑屏遮盖) */}
+      {/* 双图放大展示区 */}
       {frame >= INSERT_END && (
         <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', zIndex: 15 }}>
           <div style={{ display: 'flex', gap: '60px', transform: 'translateY(-180px)' }}>
@@ -154,7 +122,6 @@ export const MyComposition = ({ photos = [] }: MyCompositionProps) => {
                     top: `calc(50% + ${y}px - 50px)`,   
                     width: '130px', height: '133px',
                     borderRadius: '8px', overflow: 'hidden',
-                    // 👇 就是这行，把两个旋转合并成一个
                     transform: `rotate(${tiltAngle}deg)`,
                     zIndex: 9,
                   }}>
