@@ -177,27 +177,34 @@ export const App = () => {
           }} 
         />
         
-        {/* 👇 补回了主页内容的包裹层，并把注释放到了正确的位置 */}
-        <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        {/* 👇 主页内容包裹层 */}
+        <div style={{ 
+          position: 'relative', zIndex: 2, width: '100%', height: '100%', 
+          display: 'flex', flexDirection: 'column', alignItems: 'center',
+          paddingTop: '40px', // 1. 顶部间距减小，让招牌往上提
+          paddingBottom: '120px' // 2. 底部留出空间，避开背景图里的桌沿
+        }}>
           
-          <div style={{ paddingTop: '50px', width: '100%', display: 'flex', justifyContent: 'center' }}>
+          {/* 👇 1. 招牌整体改小，并往上提 */}
+          <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
             <img 
-              src={staticFile('new-sign.png')} // 👈 请确保这个文件名和 public 文件夹里的图一致
+              src={staticFile('new-sign.png')} 
               style={{ 
-                width: '80%', 
-                maxWidth: '300px', 
+                width: '65%', // 宽度从 80% 缩小到 65%
+                maxWidth: '240px', // 最大宽度从 300px 缩小到 240px
                 objectFit: 'contain',
                 filter: 'drop-shadow(0px 8px 16px rgba(0,0,0,0.6))' 
               }} 
             />
           </div>
 
+          {/* 👇 2. 四个机器整体往上提，并缩小间距和尺寸 */}
           <div style={{ 
             display: 'grid', 
-            gridTemplateColumns: 'repeat(2, 140px)',
-            gap: '20px',
-            justifyContent: 'center',
-            marginTop: '50px', 
+            gridTemplateColumns: 'repeat(2, 120px)', // 每列宽度从 140px 缩小到 120px
+            gap: '15px', // 间距从 20px 缩小到 15px
+            justifyContent: 'center', 
+            marginTop: '20px', // 距离招牌的间距缩小，整体往上提
             width: '100%', boxSizing: 'border-box' 
           }}>
             {/* 模版 1 */}
@@ -205,7 +212,8 @@ export const App = () => {
               onClick={() => setScreen('upload')}
               style={{ 
                 cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center',
-                width: '140px', height: '140px',
+                width: '120px', // 从 140px 缩小到 120px
+                height: '120px', // 从 140px 缩小到 120px
                 justifyContent: 'center',
                 backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '16px',
                 border: '1px solid rgba(255,255,255,0.2)', backdropFilter: 'blur(10px)',
@@ -214,29 +222,29 @@ export const App = () => {
               onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-5px)'; e.currentTarget.style.borderColor = '#d4a34b'; }}
               onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'; }}
             >
-              <img src={staticFile('icon-machine-1.png')} style={{ width: '75px', objectFit: 'contain', marginBottom: '10px' }} />
-              <span style={{ fontSize: '15px', fontWeight: 'bold', color: '#fff', textShadow: '0 1px 2px #000' }}>胶片放映机</span>
+              <img src={staticFile('icon-machine-1.png')} style={{ width: '65px', objectFit: 'contain', marginBottom: '8px' }} />
+              <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#fff', textShadow: '0 1px 2px #000' }}>胶片放映机</span>
             </div>
 
             {/* 模版 2、3、4 */}
             {[2, 3, 4].map((item) => (
               <div key={item} style={{ 
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                width: '140px', height: '140px',
+                width: '120px', height: '120px', 
                 backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: '16px',
                 border: '1px dashed rgba(255,255,255,0.2)', opacity: 0.7, cursor: 'not-allowed'
               }}>
-                <div style={{ width: '75px', height: '75px', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: '12px', marginBottom: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', color: '#888' }}>
+                <div style={{ width: '65px', height: '65px', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: '12px', marginBottom: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', color: '#888' }}>
                   ?
                 </div>
-                <span style={{ fontSize: '15px', color: '#ccc' }}>敬请期待</span>
+                <span style={{ fontSize: '13px', color: '#ccc' }}>敬请期待</span>
               </div>
             ))}
           </div>
 
-          {/* 底部免责声明 */}
-          <div style={{ flex: 1, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: '30px', width: '100%' }}>
-            <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.7)', fontSize: '11px', textShadow: '0 1px 2px rgba(0,0,0,0.8)', lineHeight: '1.5', width: '90%', maxWidth: '350px' }}>
+          {/* 👇 3. 底部免责声明：改成相对定位，排在机器下方，不再绝对悬浮遮挡 */}
+          <div style={{ marginTop: '40px', textAlign: 'center', width: '100%' }}>
+            <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '10px', textShadow: '0 1px 2px rgba(0,0,0,0.8)', lineHeight: '1.5' }}>
               🔒 您的照片均在浏览器本地渲染，<br/>绝不会上传或保存到任何服务器。
             </div>
           </div>
