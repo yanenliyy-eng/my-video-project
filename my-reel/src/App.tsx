@@ -163,6 +163,7 @@ export const App = () => {
 
   // ==========================================
   // 1. 主页
+  // ==========================================
   if (screen === 'home') {
     return (
       <MobileContainer>
@@ -172,54 +173,30 @@ export const App = () => {
             position: 'absolute', top: 0, left: 0, 
             width: '100%', height: '100%', 
             objectFit: 'cover', opacity: 1, zIndex: 0,
-            paddingBottom: 'env(safe-area-inset-bottom)' // 👈 同样加上安全区
+            paddingBottom: 'env(safe-area-inset-bottom)'
           }} 
         />
         
+        {/* 👇 补回了主页内容的包裹层，并把注释放到了正确的位置 */}
         <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           
-          {/* 👇 1. 牌子整体缩小 10% */}
           <div style={{ paddingTop: '50px', width: '100%', display: 'flex', justifyContent: 'center' }}>
-            <div style={{
-              position: 'relative', 
-              width: '80%', // 从 85% 缩小到 80%
-              maxWidth: '300px', // 最大宽度从 340px 缩小到 300px
-              background: 'linear-gradient(90deg, #3a1e0d 0%, #4e2d16 50%, #3a1e0d 100%)',
-              padding: '8px', // 边框厚度也稍微收一点
-              borderRadius: '8px',
-              boxShadow: '0 4px 15px rgba(0,0,0,0.6), inset 0 0 5px rgba(0,0,0,0.8)',
-            }}>
-              <div style={{
-                background: 'radial-gradient(ellipse at center, #1b3b2f 0%, #0d2118 100%)',
-                border: '1px solid rgba(212, 163, 75, 0.3)',
-                padding: '20px 15px', // 内部留白稍微缩小
-                borderRadius: '4px',
-                position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                overflow: 'hidden'
-              }}>
-                <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', opacity: 0.15, backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(255,255,255,0.2) 2px, rgba(255,255,255,0.2) 3px)', mixBlendMode: 'overlay' }} />
-                <div style={{ position: 'absolute', top: '8px', left: '8px', right: '8px', bottom: '8px', border: '1.5px solid rgba(212, 163, 75, 0.6)', pointerEvents: 'none', borderRadius: '2px' }}>
-                  {['top-left', 'top-right', 'bottom-left', 'bottom-right'].map(pos => (
-                    <div key={pos} style={{ position: 'absolute', top: pos.includes('top') ? '-3px' : 'auto', bottom: pos.includes('bottom') ? '-3px' : 'auto', left: pos.includes('left') ? '-3px' : 'auto', right: pos.includes('right') ? '-3px' : 'auto', width: '5px', height: '5px', backgroundColor: '#d4a34b', borderRadius: '50%', boxShadow: '0 1px 2px rgba(0,0,0,0.8)' }} />
-                  ))}
-                </div>
-                {/* 字体稍微缩小一点，配合牌匾 */}
-                <h1 style={{ fontFamily: '"Times New Roman", Times, serif', fontSize: '30px', fontWeight: 'bold', background: 'linear-gradient(to bottom, #f5d78e 0%, #d4a34b 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', textShadow: '0px 1px 1px rgba(0,0,0,0.5)', textAlign: 'center', margin: 0, letterSpacing: '2px', lineHeight: '1.2', textTransform: 'uppercase' }}>
-                  DALI'S<br/>Photo Studio
-                </h1>
-                <span style={{ fontFamily: '"Times New Roman", Times, serif', fontSize: '11px', color: 'rgba(212, 163, 75, 0.6)', marginTop: '12px', letterSpacing: '5px', textTransform: 'uppercase', fontWeight: 'bold' }}>
-                  EST. 2026
-                </span>
-              </div>
-            </div>
+            <img 
+              src={staticFile('new-sign.png')} // 👈 请确保这个文件名和 public 文件夹里的图一致
+              style={{ 
+                width: '80%', 
+                maxWidth: '300px', 
+                objectFit: 'contain',
+                filter: 'drop-shadow(0px 8px 16px rgba(0,0,0,0.6))' 
+              }} 
+            />
           </div>
 
-          {/* 👇 2. 修正卡片间距：强制水平垂直间距一致 */}
           <div style={{ 
             display: 'grid', 
-            gridTemplateColumns: 'repeat(2, 140px)', // 明确指定每一列宽 140px
-            gap: '20px', // 统一间距为 20px
-            justifyContent: 'center', // 整个网格在屏幕居中
+            gridTemplateColumns: 'repeat(2, 140px)',
+            gap: '20px',
+            justifyContent: 'center',
             marginTop: '50px', 
             width: '100%', boxSizing: 'border-box' 
           }}>
@@ -228,9 +205,8 @@ export const App = () => {
               onClick={() => setScreen('upload')}
               style={{ 
                 cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center',
-                width: '140px', // 固定卡片宽度
-                height: '140px', // 固定卡片高度，让它变成正方形，看起来更整齐
-                justifyContent: 'center', // 内容垂直居中
+                width: '140px', height: '140px',
+                justifyContent: 'center',
                 backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '16px',
                 border: '1px solid rgba(255,255,255,0.2)', backdropFilter: 'blur(10px)',
                 transition: 'all 0.2s', boxShadow: '0 8px 32px rgba(0,0,0,0.3)'
@@ -246,7 +222,7 @@ export const App = () => {
             {[2, 3, 4].map((item) => (
               <div key={item} style={{ 
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                width: '140px', height: '140px', // 固定同样的宽高
+                width: '140px', height: '140px',
                 backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: '16px',
                 border: '1px dashed rgba(255,255,255,0.2)', opacity: 0.7, cursor: 'not-allowed'
               }}>
@@ -330,6 +306,7 @@ export const App = () => {
 
   // ==========================================
   // 3. 上传页
+  // ==========================================
   return (
     <MobileContainer>
       <img 
@@ -360,15 +337,11 @@ export const App = () => {
 
       <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', zIndex: 1 }}>
         
-        {/* 👇 胶片盘区域：慢速动画 */}
+        {/* 胶片盘区域 */}
         <div style={{ 
-          position: 'absolute', 
-          top: '35%', 
-          left: '50%', 
-          transform: isReelEntered 
-            ? 'translate(-50%, -50%) rotate(0deg)' 
-            : 'translate(50px, -50%) rotate(180deg)', 
-          transition: 'transform 1.5s cubic-bezier(0.34, 1.56, 0.64, 1)', // 👈 这里改成了 1.5s
+          position: 'absolute', top: '35%', left: '50%', 
+          transform: isReelEntered ? 'translate(-50%, -50%) rotate(0deg)' : 'translate(50px, -50%) rotate(180deg)', 
+          transition: 'transform 1.5s cubic-bezier(0.34, 1.56, 0.64, 1)', 
           width: '320px', height: '320px', zIndex: 1 
         }}>
           {userPhotos.map((photo, index) => {
@@ -427,4 +400,4 @@ export const App = () => {
       )}
     </MobileContainer>
   );
-}; // 👈 这绝对是文件最底部的终点
+};
