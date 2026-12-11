@@ -24,7 +24,6 @@ export const App = () => {
     }
   }, [screen]);
 
-  // 监听视频是否播放结束
   useEffect(() => {
     if (screen === 'playing' && !isEnded) {
       const timer = setTimeout(() => {
@@ -43,7 +42,6 @@ export const App = () => {
     const files = e.target.files;
     if (!files) return;
 
-    // 创建一个 Promise 数组，在本地压缩所有选中的图片
     const compressPromises = Array.from(files).map((file) => {
       return new Promise<string>((resolve) => {
         const reader = new FileReader();
@@ -51,12 +49,11 @@ export const App = () => {
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            const MAX_WIDTH = 1080; // 限制最大宽度
-            const MAX_HEIGHT = 1920; // 限制最大高度
+            const MAX_WIDTH = 1080;
+            const MAX_HEIGHT = 1920;
             let width = img.width;
             let height = img.height;
 
-            // 计算等比例缩放后的尺寸
             if (width > height) {
               if (width > MAX_WIDTH) {
                 height *= MAX_WIDTH / width;
@@ -74,13 +71,9 @@ export const App = () => {
             const ctx = canvas.getContext('2d');
             ctx?.drawImage(img, 0, 0, width, height);
 
-            // 压缩为 JPEG，质量为 0.8
             canvas.toBlob((blob) => {
-              if (blob) {
-                resolve(URL.createObjectURL(blob));
-              } else {
-                resolve(URL.createObjectURL(file));
-              }
+              if (blob) resolve(URL.createObjectURL(blob));
+              else resolve(URL.createObjectURL(file));
             }, 'image/jpeg', 0.8);
           };
           img.src = event.target?.result as string;
@@ -89,7 +82,6 @@ export const App = () => {
       });
     });
 
-    // 等待所有图片压缩完成
     const newPhotos = await Promise.all(compressPromises);
 
     if (replaceIndex !== null) {
@@ -138,22 +130,15 @@ export const App = () => {
     }
   };
 
-  // 👇 全局手机竖屏容器包裹
   const MobileContainer = ({ children }: { children: React.ReactNode }) => (
     <div style={{ 
-      width: '100vw', 
-      height: '100dvh', // 👈 关键：用 dvh 替代 vh，适配手机浏览器底栏
-      minHeight: '100vh',
-      backgroundColor: '#1a0505', // 👈 兜底底色，和你的暗红色背景融合
-      display: 'flex', justifyContent: 'center', alignItems: 'center', 
-      overflow: 'hidden',
-      position: 'fixed', top: 0, left: 0 // 防止出现滚动条
+      width: '100vw', height: '100dvh', minHeight: '100vh',
+      backgroundColor: '#1a0505', display: 'flex', justifyContent: 'center', alignItems: 'center', 
+      overflow: 'hidden', position: 'fixed', top: 0, left: 0
     }}>
       <div style={{ 
         width: '100%', maxWidth: '450px', height: '100%', 
-        position: 'relative', 
-        backgroundColor: '#1a0505', // 👈 内层也铺满
-        overflow: 'hidden',
+        position: 'relative', backgroundColor: '#1a0505', overflow: 'hidden',
         boxShadow: '0 0 50px rgba(0,0,0,0.8)'
       }}>
         {children}
@@ -162,88 +147,65 @@ export const App = () => {
   );
 
   // ==========================================
-  // 1. 主页
+  // 1. 主页 (修复了这里的布局)
   // ==========================================
   if (screen === 'home') {
     return (
       <MobileContainer>
-        <img 
-          src={staticFile('home-bg.jpg')} 
-          style={{ 
-            position: 'absolute', top: 0, left: 0, 
-            width: '100%', height: '100%', 
-            objectFit: 'cover', opacity: 1, zIndex: 0,
-            paddingBottom: 'env(safe-area-inset-bottom)'
-          }} 
-        />
+        <img src={staticFile('home-bg.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 1, zIndex: 0 }} />
         
-        {/* 👇 主页内容包裹层 */}
-        <div style={{ 
-          position: 'relative', zIndex: 2, width: '100%', height: '100%', 
-          display: 'flex', flexDirection: 'column', alignItems: 'center',
-          paddingTop: '40px', // 1. 顶部间距减小，让招牌往上提
-          paddingBottom: '120px' // 2. 底部留出空间，避开背景图里的桌沿
-        }}>
+        <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%' }}>
           
-          {/* 👇 1. 招牌整体改小，并往上提 */}
-          <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
-            <img 
-              src={staticFile('new-sign.png')} 
-              style={{ 
-                width: '65%', // 宽度从 80% 缩小到 65%
-                maxWidth: '240px', // 最大宽度从 300px 缩小到 240px
-                objectFit: 'contain',
-                filter: 'drop-shadow(0px 8px 16px rgba(0,0,0,0.6))' 
-              }} 
-            />
+          {/* 招牌：绝对定位在顶部 */}
+          <div style={{ position: 'absolute', top: '40px', width: '100%', display: 'flex', justifyContent: 'center' }}>
+            <img src={staticFile('new-sign.png')} style={{ width: '65%', maxWidth: '240px', objectFit: 'contain', filter: 'drop-shadow(0px 8px 16px rgba(0,0,0,0.6))' }} />
           </div>
 
-          {/* 👇 2. 四个机器整体往上提，并缩小间距和尺寸 */}
+          {/* 机器网格：绝对定位，通过 top 和 transform 让它精准居中，不受 flex 挤压 */}
           <div style={{ 
+            position: 'absolute', 
+            top: '45%', 
+            left: '50%', 
+            transform: 'translate(-50%, -50%)', // 自身居中修正
             display: 'grid', 
-            gridTemplateColumns: 'repeat(2, 120px)', // 每列宽度从 140px 缩小到 120px
-            gap: '15px', // 间距从 20px 缩小到 15px
-            justifyContent: 'center', 
-            marginTop: '20px', // 距离招牌的间距缩小，整体往上提
-            width: '100%', boxSizing: 'border-box' 
+            gridTemplateColumns: 'repeat(2, 110px)', 
+            gap: '15px'
           }}>
             {/* 模版 1 */}
             <div 
               onClick={() => setScreen('upload')}
               style={{ 
-                cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center',
-                width: '120px', // 从 140px 缩小到 120px
-                height: '120px', // 从 140px 缩小到 120px
-                justifyContent: 'center',
-                backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '16px',
+                cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                width: '110px', height: '110px', 
+                backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '14px',
                 border: '1px solid rgba(255,255,255,0.2)', backdropFilter: 'blur(10px)',
                 transition: 'all 0.2s', boxShadow: '0 8px 32px rgba(0,0,0,0.3)'
               }}
               onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-5px)'; e.currentTarget.style.borderColor = '#d4a34b'; }}
               onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'; }}
             >
-              <img src={staticFile('icon-machine-1.png')} style={{ width: '65px', objectFit: 'contain', marginBottom: '8px' }} />
-              <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#fff', textShadow: '0 1px 2px #000' }}>胶片放映机</span>
+              <img src={staticFile('icon-machine-1.png')} style={{ width: '60px', objectFit: 'contain', marginBottom: '8px' }} />
+              <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#fff', textShadow: '0 1px 2px #000' }}>胶片放映机</span>
             </div>
 
             {/* 模版 2、3、4 */}
             {[2, 3, 4].map((item) => (
               <div key={item} style={{ 
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                width: '120px', height: '120px', 
-                backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: '16px',
+                width: '110px', height: '110px', 
+                backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: '14px',
                 border: '1px dashed rgba(255,255,255,0.2)', opacity: 0.7, cursor: 'not-allowed'
               }}>
-                <div style={{ width: '65px', height: '65px', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: '12px', marginBottom: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', color: '#888' }}>
+                <div style={{ width: '60px', height: '60px', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: '10px', marginBottom: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', color: '#888' }}>
                   ?
                 </div>
-                <span style={{ fontSize: '13px', color: '#ccc' }}>敬请期待</span>
+                <span style={{ fontSize: '12px', color: '#ccc' }}>敬请期待</span>
               </div>
             ))}
           </div>
 
-          {/* 👇 3. 底部免责声明：改成相对定位，排在机器下方，不再绝对悬浮遮挡 */}
-          <div style={{ marginTop: '40px', textAlign: 'center', width: '100%' }}>
+          {/* 底部声明：绝对定位在底部 */}
+          <div style={{ position: 'absolute', bottom: '30px', width: '100%', textAlign: 'center' }}>
             <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '10px', textShadow: '0 1px 2px rgba(0,0,0,0.8)', lineHeight: '1.5' }}>
               🔒 您的照片均在浏览器本地渲染，<br/>绝不会上传或保存到任何服务器。
             </div>
@@ -320,14 +282,12 @@ export const App = () => {
       <img 
         src={staticFile('bg.jpg')} 
         style={{ 
-          position: 'absolute', top: 0, left: 0, 
-          width: '100%', height: '100%', 
+          position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', 
           objectFit: 'cover', opacity: 0.8, zIndex: 0,
           paddingBottom: 'env(safe-area-inset-bottom)'
         }} 
       />
       
-      {/* 右上角返回按钮 */}
       <button 
         onClick={() => setScreen('home')}
         style={{
@@ -345,7 +305,6 @@ export const App = () => {
 
       <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', zIndex: 1 }}>
         
-        {/* 胶片盘区域 */}
         <div style={{ 
           position: 'absolute', top: '35%', left: '50%', 
           transform: isReelEntered ? 'translate(-50%, -50%) rotate(0deg)' : 'translate(50px, -50%) rotate(180deg)', 
@@ -366,7 +325,6 @@ export const App = () => {
           <img src={staticFile('reel.png')} style={{ width: '100%', position: 'relative', zIndex: 2 }} />
         </div>
         
-        {/* 底部机器与按钮区域 */}
         <div style={{ position: 'absolute', bottom: '0', left: '50%', transform: 'translateX(-50%)', width: '280px', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <div style={{ position: 'relative', width: '100%' }}>
             <img src={staticFile('machine.png')} style={{ width: '100%', display: 'block' }} />
@@ -392,7 +350,6 @@ export const App = () => {
         </div>
       </div>
 
-      {/* 照片替换画廊 */}
       {showGallery && (
         <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 99999, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
           <h3 style={{ color: 'white', marginBottom: '20px', fontSize: '18px' }}>点击要替换的照片</h3>
