@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { staticFile } from 'remotion';
 import { Player, PlayerRef } from '@remotion/player';
 import { MyComposition } from './Composition';
-import { renderMediaOnWeb } from '@remotion/web-renderer';
 
 export const App = () => {
   const [screen, setScreen] = useState<'home' | 'upload' | 'playing'>('home'); 
@@ -11,7 +10,7 @@ export const App = () => {
   const [isEnded, setIsEnded] = useState(false); 
   const [showGallery, setShowGallery] = useState(false); 
   const [replaceIndex, setReplaceIndex] = useState<number | null>(null); 
-  const [isDownloading, setIsDownloading] = useState(false); 
+  const [isPlaying, setIsPlaying] = useState(false);
   
   const playerRef = useRef<PlayerRef>(null);
 
@@ -19,13 +18,14 @@ export const App = () => {
     if (screen === 'upload') {
       const timer = setTimeout(() => {
         setIsReelEntered(true);
-      }, 100);
+      }, 800);
       return () => clearTimeout(timer);
     }
   }, [screen]);
 
+  // 监听视频是否播放结束
   useEffect(() => {
-    if (screen === 'playing' && !isEnded) {
+    if (screen === 'playing' && isPlaying && !isEnded) {
       const timer = setTimeout(() => {
         if (playerRef.current) {
           playerRef.current.seekTo(0); 
@@ -33,10 +33,19 @@ export const App = () => {
         }
         setIsEnded(true);
       }, 16500); 
-      
       return () => clearTimeout(timer);
     }
-  }, [screen, isEnded]); 
+  }, [screen, isPlaying, isEnded]); 
+
+  // 手动触发播放
+  const handlePlayClick = () => {
+    setIsPlaying(true);
+    setTimeout(() => {
+      if (playerRef.current) {
+        playerRef.current.play();
+      }
+    }, 100);
+  };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -97,49 +106,16 @@ export const App = () => {
     e.target.value = '';
   };
 
-  const handleDownload = async () => {
-    setIsDownloading(true);
-    try {
-      const { getBlob } = await renderMediaOnWeb({
-        composition: {
-          component: MyComposition,
-          durationInFrames: 500,
-          fps: 30,
-          width: 1080,
-          height: 1920,
-          id: 'my-travel-reel',
-          defaultProps: { photos: [] },
-        },
-        inputProps: { photos: userPhotos }, 
-        videoBitrate: 'high',
-        audioCodec: 'aac',
-      });
-
-      const blob = await getBlob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = '我的旅行回忆胶片.mp4'; 
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('视频生成失败:', error);
-      alert('生成视频失败，请确保使用的是最新版 Chrome 浏览器。');
-    } finally {
-      setIsDownloading(false);
-    }
-  };
-
   const MobileContainer = ({ children }: { children: React.ReactNode }) => (
     <div style={{ 
       width: '100vw', height: '100dvh', minHeight: '100vh',
-      backgroundColor: '#1a0505', display: 'flex', justifyContent: 'center', alignItems: 'center', 
+      backgroundColor: '#FDFBF7', // 兜底改成背景的米色
+      display: 'flex', justifyContent: 'center', alignItems: 'center', 
       overflow: 'hidden', position: 'fixed', top: 0, left: 0
     }}>
       <div style={{ 
         width: '100%', maxWidth: '450px', height: '100%', 
-        position: 'relative', backgroundColor: '#1a0505', overflow: 'hidden',
-        boxShadow: '0 0 50px rgba(0,0,0,0.8)'
+        position: 'relative', backgroundColor: '#FDFBF7', overflow: 'hidden',
       }}>
         {children}
       </div>
@@ -147,29 +123,25 @@ export const App = () => {
   );
 
   // ==========================================
-  // 1. 主页 (修复了这里的布局)
+  // 1. 主页
   // ==========================================
   if (screen === 'home') {
     return (
       <MobileContainer>
-        <img src={staticFile('home-bg.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 1, zIndex: 0 }} />
+        {/* 👇 背景图去掉压暗，1:1 呈现 */}
+        <img src={staticFile('home-bg.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0 }} />
         
         <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%' }}>
           
-          {/* 招牌：绝对定位在顶部 */}
+          {/* 招牌 */}
           <div style={{ position: 'absolute', top: '40px', width: '100%', display: 'flex', justifyContent: 'center' }}>
-            <img src={staticFile('new-sign.png')} style={{ width: '65%', maxWidth: '240px', objectFit: 'contain', filter: 'drop-shadow(0px 8px 16px rgba(0,0,0,0.6))' }} />
+            <img src={staticFile('new-sign.png')} style={{ width: '65%', maxWidth: '240px', objectFit: 'contain', filter: 'drop-shadow(0px 4px 8px rgba(0,0,0,0.2))' }} />
           </div>
 
-          {/* 机器网格：绝对定位，通过 top 和 transform 让它精准居中，不受 flex 挤压 */}
+          {/* 机器网格 */}
           <div style={{ 
-            position: 'absolute', 
-            top: '45%', 
-            left: '50%', 
-            transform: 'translate(-50%, -50%)', // 自身居中修正
-            display: 'grid', 
-            gridTemplateColumns: 'repeat(2, 110px)', 
-            gap: '15px'
+            position: 'absolute', top: '45%', left: '50%', transform: 'translate(-50%, -50%)',
+            display: 'grid', gridTemplateColumns: 'repeat(2, 110px)', gap: '15px'
           }}>
             {/* 模版 1 */}
             <div 
@@ -177,15 +149,15 @@ export const App = () => {
               style={{ 
                 cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                 width: '110px', height: '110px', 
-                backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '14px',
-                border: '1px solid rgba(255,255,255,0.2)', backdropFilter: 'blur(10px)',
-                transition: 'all 0.2s', boxShadow: '0 8px 32px rgba(0,0,0,0.3)'
+                backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: '14px',
+                border: '1.5px solid #C92A2A', // 红色手绘感边框
+                transition: 'all 0.2s', boxShadow: '0 4px 12px rgba(0,0,0,0.05)'
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-5px)'; e.currentTarget.style.borderColor = '#d4a34b'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'; }}
+              onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-5px)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; }}
             >
               <img src={staticFile('icon-machine-1.png')} style={{ width: '60px', objectFit: 'contain', marginBottom: '8px' }} />
-              <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#fff', textShadow: '0 1px 2px #000' }}>胶片放映机</span>
+              <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#C92A2A' }}>胶片放映机</span>
             </div>
 
             {/* 模版 2、3、4 */}
@@ -193,20 +165,24 @@ export const App = () => {
               <div key={item} style={{ 
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                 width: '110px', height: '110px', 
-                backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: '14px',
-                border: '1px dashed rgba(255,255,255,0.2)', opacity: 0.7, cursor: 'not-allowed'
+                backgroundColor: 'rgba(0,0,0,0.03)', borderRadius: '14px',
+                border: '1.5px dashed rgba(201, 42, 42, 0.3)', opacity: 0.7, cursor: 'not-allowed'
               }}>
-                <div style={{ width: '60px', height: '60px', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: '10px', marginBottom: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', color: '#888' }}>
+                <div style={{ width: '60px', height: '60px', backgroundColor: 'rgba(0,0,0,0.05)', borderRadius: '10px', marginBottom: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', color: '#C92A2A' }}>
                   ?
                 </div>
-                <span style={{ fontSize: '12px', color: '#ccc' }}>敬请期待</span>
+                <span style={{ fontSize: '12px', color: 'rgba(201, 42, 42, 0.6)' }}>敬请期待</span>
               </div>
             ))}
           </div>
 
-          {/* 底部声明：绝对定位在底部 */}
-          <div style={{ position: 'absolute', bottom: '30px', width: '100%', textAlign: 'center' }}>
-            <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: '10px', textShadow: '0 1px 2px rgba(0,0,0,0.8)', lineHeight: '1.5' }}>
+          {/* 👇 底部小字：放入带边框的盒子里，卡在背景框内 */}
+          <div style={{ position: 'absolute', bottom: '8%', width: '100%', display: 'flex', justifyContent: 'center' }}>
+            <div style={{ 
+              backgroundColor: 'rgba(255,255,255,0.8)', padding: '6px 16px', borderRadius: '8px', 
+              border: '1px dashed #C92A2A', color: '#C92A2A', fontSize: '10px', 
+              textAlign: 'center', lineHeight: '1.4' 
+            }}>
               🔒 您的照片均在浏览器本地渲染，<br/>绝不会上传或保存到任何服务器。
             </div>
           </div>
@@ -223,6 +199,7 @@ export const App = () => {
     return (
       <MobileContainer>
         <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', position: 'relative' }}>
+          
           <Player
             ref={playerRef}
             component={MyComposition}
@@ -231,39 +208,80 @@ export const App = () => {
             compositionWidth={1080}
             compositionHeight={1920}
             fps={30}
-            autoPlay
             controls={false}
+            clickToPlay={true} 
+            autoPlay={true}
             style={{ width: '100%', height: '100%' }}
           />
 
+          {/* 右上角返回首页 */}
+          <button 
+            onClick={() => { 
+              setScreen('home'); 
+              setIsEnded(false); 
+              setIsPlaying(false);
+              setUserPhotos([]); 
+            }}
+            style={{
+              position: 'absolute', top: '20px', right: '20px', zIndex: 99999,
+              width: '44px', height: '44px', borderRadius: '50%',
+              backgroundColor: 'rgba(255,255,255,0.8)', border: '1.5px solid #C92A2A',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              cursor: 'pointer'
+            }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C92A2A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+          </button>
+
+          {/* 底部按钮：改为线框样式 */}
           <div style={{ 
-            position: 'absolute', bottom: '30px', left: '50%', transform: 'translateX(-50%)', 
+            position: 'absolute', bottom: '60px', left: '50%', transform: 'translateX(-50%)', 
             display: 'flex', flexDirection: 'row', justifyContent: 'space-between', gap: '15px', 
-            zIndex: 99999, width: '80%'
+            zIndex: 99999, width: '85%'
           }}>
             <button 
-              onClick={() => { setScreen('upload'); setIsEnded(false); }}
-              style={{ flex: 1, padding: '14px 0', borderRadius: '30px', backgroundColor: 'rgba(255, 255, 255, 0.9)', color: '#333', border: 'none', cursor: 'pointer', fontWeight: 'bold', fontSize: '15px', boxShadow: '0 4px 12px rgba(0,0,0,0.3)' }}
+              onClick={() => { 
+                setScreen('upload'); 
+                setIsEnded(false); 
+                setIsPlaying(false); 
+              }}
+              style={{ 
+                flex: 1, padding: '14px 0', borderRadius: '8px', 
+                backgroundColor: 'rgba(255,255,255,0.9)', border: '2px solid #C92A2A', 
+                color: '#C92A2A', cursor: 'pointer', fontWeight: 'bold', fontSize: '15px'
+              }}
             >
               重新选择
             </button>
             <button 
-              onClick={handleDownload}
-              disabled={isDownloading}
-              style={{ flex: 1, padding: '14px 0', borderRadius: '30px', backgroundColor: isDownloading ? '#999' : '#d4a34b', color: '#fff', border: 'none', cursor: isDownloading ? 'wait' : 'pointer', fontWeight: 'bold', fontSize: '15px', boxShadow: '0 4px 12px rgba(0,0,0,0.3)' }}
+              onClick={() => alert('敬请期待下载功能！')}
+              style={{ 
+                flex: 1, padding: '14px 0', borderRadius: '8px', 
+                backgroundColor: 'rgba(255,255,255,0.9)', border: '2px solid #C92A2A', 
+                color: '#C92A2A', cursor: 'pointer', fontWeight: 'bold', fontSize: '15px'
+              }}
             >
-              {isDownloading ? '生成中...' : '下载视频'}
+              下载视频
             </button>
           </div>
 
+          {/* 播放结束后的 UI */}
           {isEnded && (
             <>
-              <div style={{ position: 'absolute', top: '15%', left: '50%', transform: 'translateX(-50%)', zIndex: 99999, fontFamily: '"Courier New", Courier, monospace', fontSize: '48px', color: '#1E90FF', fontWeight: 'bold', letterSpacing: '4px', textTransform: 'uppercase', textShadow: '0 0 15px rgba(30, 144, 255, 0.8)' }}>
+              <div style={{ position: 'absolute', top: '12%', left: '50%', transform: 'translateX(-50%)', zIndex: 99999, fontFamily: '"Courier New", Courier, monospace', fontSize: '36px', color: '#C92A2A', fontWeight: 'bold', letterSpacing: '4px', textTransform: 'uppercase' }}>
                 Memories
               </div>
               <button 
                 onClick={() => { setIsEnded(false); if (playerRef.current) { playerRef.current.seekTo(0); playerRef.current.play(); } }}
-                style={{ position: 'absolute', top: '35%', left: '50%', transform: 'translateX(-50%)', padding: '12px 30px', fontSize: '16px', borderRadius: '30px', backgroundColor: 'rgba(255, 255, 255, 0.95)', color: '#333', border: 'none', cursor: 'pointer', fontWeight: 'bold', zIndex: 99999 }}
+                style={{ 
+                  position: 'absolute', top: '30%', left: '50%', transform: 'translateX(-50%)', 
+                  padding: '12px 30px', fontSize: '16px', borderRadius: '8px', 
+                  backgroundColor: 'rgba(255,255,255,0.9)', border: '2px solid #C92A2A', 
+                  color: '#C92A2A', cursor: 'pointer', fontWeight: 'bold', zIndex: 99999 
+                }}
               >
                 重新播放
               </button>
@@ -279,32 +297,39 @@ export const App = () => {
   // ==========================================
   return (
     <MobileContainer>
+      {/* 👇 背景图去掉压暗 */}
       <img 
-        src={staticFile('bg.jpg')} 
+        src={staticFile('upload-bg.jpg')} 
         style={{ 
           position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', 
-          objectFit: 'cover', opacity: 0.8, zIndex: 0,
+          objectFit: 'cover', zIndex: 0,
           paddingBottom: 'env(safe-area-inset-bottom)'
         }} 
       />
       
+      {/* 返回首页 */}
       <button 
-        onClick={() => setScreen('home')}
+        onClick={() => { 
+          setScreen('home'); 
+          setUserPhotos([]); 
+        }}
         style={{
           position: 'absolute', top: '20px', right: '20px', zIndex: 100,
           width: '44px', height: '44px', borderRadius: '50%',
-          backgroundColor: 'rgba(0, 0, 0, 0.4)', border: '1px solid rgba(255,255,255,0.2)',
+          backgroundColor: 'rgba(255,255,255,0.8)', border: '1.5px solid #C92A2A',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          cursor: 'pointer', backdropFilter: 'blur(8px)'
+          cursor: 'pointer'
         }}
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M19 12H5M12 19l-7-7 7-7" />
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C92A2A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
         </svg>
       </button>
 
       <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', zIndex: 1 }}>
         
+        {/* 胶片盘 */}
         <div style={{ 
           position: 'absolute', top: '35%', left: '50%', 
           transform: isReelEntered ? 'translate(-50%, -50%) rotate(0deg)' : 'translate(50px, -50%) rotate(180deg)', 
@@ -317,7 +342,7 @@ export const App = () => {
             const x = Math.cos((angle * Math.PI) / 180) * radius;
             const y = Math.sin((angle * Math.PI) / 180) * radius;
             return (
-              <div key={index} style={{ position: 'absolute', left: `calc(50% + ${x}px - 25px)`, top: `calc(50% + ${y}px - 30px)`, width: '50px', height: '60px', borderRadius: '4px', overflow: 'hidden', transform: `translate(0px, 0px) rotate(${angle + 90}deg)` }}>
+              <div key={index} style={{ position: 'absolute', left: `calc(50% + ${x}px - 25px)`, top: `calc(50% + ${y}px - 30px)`, width: '50px', height: '60px', borderRadius: '4px', overflow: 'hidden', transform: `translate(0px, 0px) rotate(${angle + 90}deg)`, border: '1px solid #C92A2A' }}>
                 <img src={photo} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               </div>
             );
@@ -325,6 +350,7 @@ export const App = () => {
           <img src={staticFile('reel.png')} style={{ width: '100%', position: 'relative', zIndex: 2 }} />
         </div>
         
+        {/* 底部机器与按钮 */}
         <div style={{ position: 'absolute', bottom: '0', left: '50%', transform: 'translateX(-50%)', width: '280px', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <div style={{ position: 'relative', width: '100%' }}>
             <img src={staticFile('machine.png')} style={{ width: '100%', display: 'block' }} />
@@ -332,35 +358,45 @@ export const App = () => {
           </div>
 
           <div style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', paddingBottom: '30px' }}>
-            <div style={{ color: 'white', fontSize: '13px', marginBottom: '10px', opacity: 0.8 }}>
+            <div style={{ color: '#C92A2A', fontSize: '13px', marginBottom: '10px', fontWeight: 'bold' }}>
               已选择 {userPhotos.length} / 14 张
             </div>
             <input type="file" multiple={replaceIndex === null} accept="image/*" id="photo-upload" style={{ display: 'none' }} onChange={handlePhotoUpload} />
             <div style={{ display: 'flex', gap: '10px' }}>
               {userPhotos.length === 0 ? (
-                <label htmlFor="photo-upload" style={{ padding: '10px 15px', fontSize: '13px', borderRadius: '30px', cursor: 'pointer', backgroundColor: '#fff', color: '#333', fontWeight: 'bold' }}>选择 14 张照片</label>
+                <label htmlFor="photo-upload" style={{ padding: '8px 16px', fontSize: '13px', borderRadius: '8px', cursor: 'pointer', backgroundColor: 'rgba(255,255,255,0.8)', border: '2px solid #C92A2A', color: '#C92A2A', fontWeight: 'bold' }}>选择 14 张照片</label>
               ) : userPhotos.length < 14 ? (
-                <label htmlFor="photo-upload" style={{ padding: '10px 15px', fontSize: '13px', borderRadius: '30px', cursor: 'pointer', backgroundColor: '#fff', color: '#333', fontWeight: 'bold' }}>继续选择 (还差 {14 - userPhotos.length} 张)</label>
+                <label htmlFor="photo-upload" style={{ padding: '8px 16px', fontSize: '13px', borderRadius: '8px', cursor: 'pointer', backgroundColor: 'rgba(255,255,255,0.8)', border: '2px solid #C92A2A', color: '#C92A2A', fontWeight: 'bold' }}>继续选择 (还差 {14 - userPhotos.length} 张)</label>
               ) : (
-                <button onClick={() => setShowGallery(true)} style={{ padding: '10px 15px', fontSize: '13px', borderRadius: '30px', cursor: 'pointer', backgroundColor: '#fff', color: '#333', border: 'none', fontWeight: 'bold' }}>重新选择</button>
+                <button onClick={() => setShowGallery(true)} style={{ padding: '8px 16px', fontSize: '13px', borderRadius: '8px', cursor: 'pointer', backgroundColor: 'rgba(255,255,255,0.8)', border: '2px solid #C92A2A', color: '#C92A2A', fontWeight: 'bold' }}>重新选择</button>
               )}
-              <button onClick={() => { if (userPhotos.length === 14) setScreen('playing'); else alert('请先选择满 14 张照片哦！'); }} style={{ padding: '10px 15px', fontSize: '13px', borderRadius: '30px', backgroundColor: userPhotos.length === 14 ? '#ff4757' : '#666', color: 'white', border: 'none', cursor: userPhotos.length === 14 ? 'pointer' : 'not-allowed', fontWeight: 'bold' }}>推入放映</button>
+              <button 
+                onClick={() => { 
+                  if (userPhotos.length === 14) { 
+                    setIsPlaying(false); 
+                    setScreen('playing'); 
+                  } else alert('请先选择满 14 张照片哦！'); 
+                }} 
+                style={{ padding: '8px 16px', fontSize: '13px', borderRadius: '8px', backgroundColor: 'rgba(255,255,255,0.8)', border: '2px solid #C92A2A', color: '#C92A2A', cursor: userPhotos.length === 14 ? 'pointer' : 'not-allowed', fontWeight: 'bold' }}
+              >
+                推入放映
+              </button>
             </div>
           </div>
         </div>
       </div>
 
       {showGallery && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', backgroundColor: 'rgba(0,0,0,0.85)', zIndex: 99999, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-          <h3 style={{ color: 'white', marginBottom: '20px', fontSize: '18px' }}>点击要替换的照片</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', maxWidth: '320px', padding: '20px', backgroundColor: '#222', borderRadius: '16px' }}>
+        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', backgroundColor: 'rgba(253,251,247,0.95)', zIndex: 99999, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+          <h3 style={{ color: '#C92A2A', marginBottom: '20px', fontSize: '18px', borderBottom: '2px dashed #C92A2A', paddingBottom: '5px' }}>点击要替换的照片</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', maxWidth: '320px', padding: '20px', backgroundColor: '#fff', borderRadius: '12px', border: '2px solid #C92A2A' }}>
             {userPhotos.map((photo, idx) => (
-              <label key={idx} onClick={() => { setReplaceIndex(idx); const input = document.getElementById('photo-upload') as HTMLInputElement; if (input) input.value = ''; }} htmlFor="photo-upload" style={{ width: '65px', height: '65px', borderRadius: '8px', overflow: 'hidden', cursor: 'pointer', border: '2px solid rgba(255,255,255,0.8)' }}>
+              <label key={idx} onClick={() => { setReplaceIndex(idx); const input = document.getElementById('photo-upload') as HTMLInputElement; if (input) input.value = ''; }} htmlFor="photo-upload" style={{ width: '65px', height: '65px', borderRadius: '8px', overflow: 'hidden', cursor: 'pointer', border: '1px solid #C92A2A' }}>
                 <img src={photo} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               </label>
             ))}
           </div>
-          <button onClick={() => setShowGallery(false)} style={{ marginTop: '30px', padding: '10px 30px', fontSize: '16px', borderRadius: '30px', border: 'none', cursor: 'pointer', backgroundColor: '#fff', color: '#333', fontWeight: 'bold' }}>取消</button>
+          <button onClick={() => setShowGallery(false)} style={{ marginTop: '30px', padding: '10px 30px', fontSize: '16px', borderRadius: '8px', border: '2px solid #C92A2A', cursor: 'pointer', backgroundColor: 'rgba(255,255,255,0.8)', color: '#C92A2A', fontWeight: 'bold' }}>取消</button>
         </div>
       )}
     </MobileContainer>
