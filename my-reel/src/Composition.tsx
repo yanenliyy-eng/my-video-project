@@ -53,6 +53,7 @@ export const MyComposition = ({ photos = [] }: MyCompositionProps) => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: 'black' }}>
+      <AbsoluteFill style={{ transform: 'translateY(-115px)' }}>
 
       {/* 1. 胶卷盘卡入的声音 (使用 Remotion 官方组件，确保导出视频有声音) */}
       <Audio src={staticFile('sfx_insert.MP3')} from={INSERT_END - 5} volume={0.8} />
@@ -137,6 +138,7 @@ export const MyComposition = ({ photos = [] }: MyCompositionProps) => {
         </div>
       </AbsoluteFill>
 
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
