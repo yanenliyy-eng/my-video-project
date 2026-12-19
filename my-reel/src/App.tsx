@@ -215,22 +215,30 @@ export const App = () => {
   if (screen === 'playing') {
     return (
       <MobileContainer>
-        <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', position: 'relative' }}>
+        <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', position: 'relative', backgroundColor: '#000' }}>
           
-          <Player
-            key={isEnded ? 'ended' : 'playing'}
-            ref={playerRef}
-            component={MyComposition}
-            inputProps={playerInputProps}
-            durationInFrames={500}
-            compositionWidth={1080}
-            compositionHeight={1920}
-            fps={30}
-            controls={false}
-            autoPlay={!isEnded}
-            moveToBeginningWhenEnded={false}
-            style={{ width: '100%', height: '100%' }}
-          />
+          {!isEnded && (
+            <Player
+              ref={playerRef}
+              component={MyComposition}
+              inputProps={playerInputProps}
+              durationInFrames={500}
+              compositionWidth={1080}
+              compositionHeight={1920}
+              fps={30}
+              controls={false}
+              autoPlay={true}
+              moveToBeginningWhenEnded={false}
+              style={{ width: '100%', height: '100%' }}
+            />
+          )}
+
+          {isEnded && (
+            <img
+              src={staticFile('machine1-bg.jpg')}
+              style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'fill', zIndex: 0 }}
+            />
+          )}
 
           <button 
             onClick={() => { 
@@ -257,9 +265,9 @@ export const App = () => {
 
           {isEnded && (
           <div style={{ 
-            position: 'absolute', bottom: '60px', left: '50%', transform: 'translateX(-50%)', 
+            position: 'absolute', bottom: '16%', left: '50%', transform: 'translateX(-50%)', 
             display: 'flex', flexDirection: 'row', justifyContent: 'space-between', gap: '10px', 
-            zIndex: 99999, width: '68%'
+            zIndex: 99999, width: '58%'
           }}>
             <button 
               onClick={() => { 
@@ -290,22 +298,17 @@ export const App = () => {
           )}
 
           {isEnded && (
-            <>
-              <div style={{ position: 'absolute', top: '12%', left: '50%', transform: 'translateX(-50%)', zIndex: 99999, fontFamily: '"Courier New", Courier, monospace', fontSize: '36px', color: '#C92A2A', fontWeight: 'bold', letterSpacing: '4px', textTransform: 'uppercase' }}>
-                Memories
-              </div>
-              <button 
-                onClick={() => setIsEnded(false)}
-                style={{ 
-                  position: 'absolute', top: '30%', left: '50%', transform: 'translateX(-50%)', 
-                  padding: '12px 30px', fontSize: '16px', borderRadius: '8px', 
-                  backgroundColor: 'rgba(255,255,255,0.9)', border: '2px solid #C92A2A', 
-                  color: '#C92A2A', cursor: 'pointer', fontWeight: 'bold', zIndex: 99999 
-                }}
-              >
-                重新播放
-              </button>
-            </>
+            <button 
+              onClick={() => setIsEnded(false)}
+              style={{ 
+                position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', 
+                padding: '12px 30px', fontSize: '16px', borderRadius: '8px', 
+                backgroundColor: 'rgba(255,255,255,0.9)', border: '2px solid #C92A2A', 
+                color: '#C92A2A', cursor: 'pointer', fontWeight: 'bold', zIndex: 99999 
+              }}
+            >
+              重新播放
+            </button>
           )}
         </div>
       </MobileContainer>
@@ -359,7 +362,7 @@ export const App = () => {
             const x = Math.cos((angle * Math.PI) / 180) * radius;
             const y = Math.sin((angle * Math.PI) / 180) * radius;
             return (
-              <div key={index} style={{ position: 'absolute', left: `calc(50% + ${x}px - 25px)`, top: `calc(50% + ${y}px - 30px)`, width: '50px', height: '60px', borderRadius: '4px', overflow: 'hidden', transform: `translate(0px, 0px) rotate(${angle + 90}deg)`, border: '1px solid #C92A2A' }}>
+              <div key={index} style={{ position: 'absolute', left: `calc(50% + ${x}px - 25px)`, top: `calc(50% + ${y}px - 30px)`, width: '50px', height: '60px', borderRadius: '4px', overflow: 'hidden', transform: `translate(0px, 0px) rotate(${angle + 90}deg)` }}>
                 <img src={photo} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               </div>
             );

@@ -22,7 +22,6 @@ export const MyComposition = ({ photos = [] }: MyCompositionProps) => {
 
   const reelY = interpolate(frame, [0, INSERT_START, INSERT_END], [-200, -200, 550], { extrapolateRight: 'clamp' });
   const reelScale = interpolate(frame, [INSERT_START, INSERT_END], [0.8, 0.7], { extrapolateRight: 'clamp' });
-  const bgOpacity = frame >= INSERT_END ? 0 : 1;
   // 👇 核心修复：按钮按下后，延迟 6 帧（0.2秒）再切图
   const photoDelay = 6; 
   const currentStep = frame < (PLAY_START + photoDelay) ? 0 : Math.floor((frame - (PLAY_START + photoDelay)) / timePerPhoto) + 1;
@@ -65,17 +64,12 @@ export const MyComposition = ({ photos = [] }: MyCompositionProps) => {
         </Sequence>
       ))}
 
-      {/* 下面是你原本的 <Img src={staticFile('bg.jpg')} ... /> 代码 */}
-      <Img src={staticFile('machine1-bg.jpg')} style={{ width: '100%', height: '100%', objectFit: 'fill', position: 'absolute', opacity: bgOpacity }} />
-
       {/* 文字标题 */}
-      {frame >= INSERT_END && (
-        <div style={{ position: 'absolute', top: '8%', width: '100%', textAlign: 'center', zIndex: 5, opacity: spring({ frame: frame - INSERT_END, fps, config: { damping: 15 } }), transform: `translateY(${interpolate(spring({ frame: frame - INSERT_END, fps, config: { damping: 15 } }), [0, 1], [20, 0])}px)` }}>
-          <div style={{ display: 'flex', flexDirection: 'column', fontFamily: '"Courier New", Courier, monospace', fontSize: '72px', color: '#1E90FF', letterSpacing: '6px', fontWeight: 'bold', textTransform: 'uppercase', lineHeight: '1.2', textShadow: '0 0 15px rgba(30, 144, 255, 0.8)' }}>
-            <span>Travel</span><span>Memories</span>
-          </div>
+      <div style={{ position: 'absolute', top: '8%', width: '100%', textAlign: 'center', zIndex: 5 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', fontFamily: '"Courier New", Courier, monospace', fontSize: '72px', color: '#1E90FF', letterSpacing: '6px', fontWeight: 'bold', textTransform: 'uppercase', lineHeight: '1.2', textShadow: '0 0 15px rgba(30, 144, 255, 0.8)' }}>
+          <span>Travel</span><span>Memories</span>
         </div>
-      )}
+      </div>
 
       {/* 双图放大展示区 */}
       {frame >= INSERT_END && (
