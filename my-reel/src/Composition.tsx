@@ -67,6 +67,15 @@ export const MyComposition = ({ photos = [] }: MyCompositionProps) => {
       {/* 下面是你原本的 <Img src={staticFile('bg.jpg')} ... /> 代码 */}
       <Img src={staticFile('machine1-bg.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute' }} />
 
+      {/* 文字标题 */}
+      {frame >= INSERT_END && (
+        <div style={{ position: 'absolute', top: '8%', width: '100%', textAlign: 'center', zIndex: 5, opacity: spring({ frame: frame - INSERT_END, fps, config: { damping: 15 } }), transform: `translateY(${interpolate(spring({ frame: frame - INSERT_END, fps, config: { damping: 15 } }), [0, 1], [20, 0])}px)` }}>
+          <div style={{ display: 'flex', flexDirection: 'column', fontFamily: '"Courier New", Courier, monospace', fontSize: '72px', color: '#1E90FF', letterSpacing: '6px', fontWeight: 'bold', textTransform: 'uppercase', lineHeight: '1.2', textShadow: '0 0 15px rgba(30, 144, 255, 0.8)' }}>
+            <span>Travel</span><span>Memories</span>
+          </div>
+        </div>
+      )}
+
       {/* 双图放大展示区 */}
       {frame >= INSERT_END && (
         <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', zIndex: 15 }}>
