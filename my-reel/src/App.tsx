@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { staticFile } from 'remotion';
 import { Player, PlayerRef } from '@remotion/player';
 import { MyComposition } from './Composition';
+import { renderMediaOnWeb } from '@remotion/web-renderer';
 
 export const App = () => {
   const [screen, setScreen] = useState<'home' | 'upload' | 'playing'>('home'); 
@@ -10,9 +11,13 @@ export const App = () => {
   const [isEnded, setIsEnded] = useState(false); 
   const [showGallery, setShowGallery] = useState(false); 
   const [replaceIndex, setReplaceIndex] = useState<number | null>(null); 
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
   
   const playerRef = useRef<PlayerRef>(null);
+  const playerInputProps = useMemo(
+    () => ({ photos: userPhotos.length === 14 ? userPhotos : [] }),
+    [userPhotos]
+  );
 
   useEffect(() => {
     if (screen === 'upload') {
@@ -24,7 +29,7 @@ export const App = () => {
   }, [screen]);
 
   useEffect(() => {
-    if (screen === 'playing' && isPlaying && !isEnded) {
+    if (screen === 'playing' && !isEnded) {
       const timer = setTimeout(() => {
         if (playerRef.current) {
           playerRef.current.seekTo(0); 
@@ -34,7 +39,7 @@ export const App = () => {
       }, 16500); 
       return () => clearTimeout(timer);
     }
-  }, [screen, isPlaying, isEnded]); 
+  }, [screen, isEnded]); 
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -93,6 +98,39 @@ export const App = () => {
       setUserPhotos(combined);
     }
     e.target.value = '';
+  };
+
+  const handleDownload = async () => {
+    setIsDownloading(true);
+    try {
+      const { getBlob } = await renderMediaOnWeb({
+        composition: {
+          component: MyComposition,
+          durationInFrames: 500,
+          fps: 30,
+          width: 1080,
+          height: 1920,
+          id: 'my-travel-reel',
+          defaultProps: { photos: [] },
+        },
+        inputProps: { photos: userPhotos },
+        videoBitrate: 'high',
+        audioCodec: 'aac',
+      });
+
+      const blob = await getBlob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '我的旅行回忆胶片.mp4';
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('视频生成失败:', error);
+      alert('生成视频失败，请确保使用的是最新版 Chrome 浏览器。');
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   const MobileContainer = ({ children }: { children: React.ReactNode }) => (
@@ -186,14 +224,14 @@ export const App = () => {
           <Player
             ref={playerRef}
             component={MyComposition}
-            inputProps={{ photos: userPhotos.length === 14 ? userPhotos : [] }}
+            inputProps={playerInputProps}
             durationInFrames={500}
             compositionWidth={1080}
             compositionHeight={1920}
             fps={30}
             controls={false}
-            clickToPlay={true} 
             autoPlay={true}
+            moveToBeginningWhenEnded={false}
             style={{ width: '100%', height: '100%' }}
           />
 
@@ -201,7 +239,6 @@ export const App = () => {
             onClick={() => { 
               setScreen('home'); 
               setIsEnded(false); 
-              setIsPlaying(false);
               setUserPhotos([]); 
             }}
             style={{
@@ -230,7 +267,6 @@ export const App = () => {
               onClick={() => { 
                 setScreen('upload'); 
                 setIsEnded(false); 
-                setIsPlaying(false); 
               }}
               style={{ 
                 flex: 1, padding: '14px 0', borderRadius: '8px', 
@@ -241,14 +277,16 @@ export const App = () => {
               重新选择
             </button>
             <button 
-              onClick={() => alert('敬请期待下载功能！')}
+              onClick={handleDownload}
+              disabled={isDownloading}
               style={{ 
                 flex: 1, padding: '14px 0', borderRadius: '8px', 
                 backgroundColor: 'rgba(255,255,255,0.9)', border: '2px solid #C92A2A', 
-                color: '#C92A2A', cursor: 'pointer', fontWeight: 'bold', fontSize: '15px'
+                color: '#C92A2A', cursor: isDownloading ? 'wait' : 'pointer', 
+                fontWeight: 'bold', fontSize: '15px', opacity: isDownloading ? 0.6 : 1
               }}
             >
-              下载视频
+              {isDownloading ? '生成中...' : '下载视频'}
             </button>
           </div>
 
@@ -363,7 +401,6 @@ export const App = () => {
               <button 
                 onClick={() => { 
                   if (userPhotos.length === 14) { 
-                    setIsPlaying(false); 
                     setScreen('playing'); 
                   } else alert('请先选择满 14 张照片哦！'); 
                 }} 
