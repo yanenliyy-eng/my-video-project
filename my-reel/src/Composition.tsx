@@ -57,17 +57,17 @@ export const MyComposition = ({ photos = [] }: MyCompositionProps) => {
     <AbsoluteFill style={{ backgroundColor: 'black' }}>
 
       {/* 1. 胶卷盘卡入的声音 (使用 Remotion 官方组件，确保导出视频有声音) */}
-      <Audio src={staticFile('sfx_insert.mp3')} from={INSERT_END - 5} volume={0.8} />
+      <Audio src={staticFile('sfx_insert.MP3')} from={INSERT_END - 5} volume={0.8} />
 
       {/* 2. 机械按钮的咔哒声 */}
       {clickFrames.map((clickFrame, i) => (
         <Sequence key={i} from={clickFrame} durationInFrames={20}>
-          <Audio src={staticFile('sfx_click.mp3')} volume={1} />
+          <Audio src={staticFile('sfx_click.MP3')} volume={1} />
         </Sequence>
       ))}
 
       {/* 下面是你原本的 <Img src={staticFile('bg.jpg')} ... /> 代码 */}
-      <Img src={staticFile('bg.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', opacity: bgOpacity }} />
+      <Img src={staticFile('machine1-bg.jpg')} style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', opacity: bgOpacity }} />
 
       {/* 文字标题 */}
       {frame >= INSERT_END && (
