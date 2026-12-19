@@ -275,7 +275,7 @@ export const App = () => {
 
           {isEnded && (
           <div style={{ 
-            position: 'absolute', bottom: '16%', left: '50%', transform: 'translateX(-50%)', 
+            position: 'absolute', bottom: '60px', left: '50%', transform: 'translateX(-50%)', 
             display: 'flex', flexDirection: 'row', justifyContent: 'space-between', gap: '10px', 
             zIndex: 99999, width: '58%'
           }}>
@@ -311,7 +311,7 @@ export const App = () => {
             <button 
               onClick={() => setIsEnded(false)}
               style={{ 
-                position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', 
+                position: 'absolute', top: 'calc(50% - min(29.2vw, 131.4px))', left: '50%', transform: 'translate(-50%, -50%)', 
                 padding: '12px 30px', fontSize: '16px', borderRadius: '8px', 
                 backgroundColor: 'rgba(255,255,255,0.9)', border: '2px solid #C92A2A', 
                 color: '#C92A2A', cursor: 'pointer', fontWeight: 'bold', zIndex: 99999 
@@ -382,7 +382,7 @@ export const App = () => {
         
         <div style={{ 
           position: 'absolute', 
-          bottom: '40px', 
+          bottom: '82px', 
           left: '50%', 
           transform: 'translateX(-50%)', 
           width: '280px', 
