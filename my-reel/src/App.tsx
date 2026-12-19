@@ -167,7 +167,7 @@ export const App = () => {
   if (screen === 'home') {
     return (
       <MobileContainer>
-        <img src={staticFile('home-bg-v2.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'fill', zIndex: 0 }} />
+        <div aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', backgroundImage: `url("${staticFile('home-bg-v2.jpg')}?v=2")`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat', zIndex: 0 }} />
         
         <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%' }}>
           
@@ -328,12 +328,13 @@ export const App = () => {
   // 3. 上传页
   return (
     <MobileContainer>
-      <img 
-        src={staticFile('machine1-bg.jpg')} 
-        style={{ 
-          position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', 
-          objectFit: 'fill', zIndex: 0
-        }} 
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
+          backgroundImage: `url("${staticFile('machine1-bg.jpg')}?v=2")`,
+          backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat', zIndex: 0
+        }}
       />
       
       <button 
@@ -382,7 +383,7 @@ export const App = () => {
         
         <div style={{ 
           position: 'absolute', 
-          bottom: '82px', 
+          bottom: '70px', 
           left: '50%', 
           transform: 'translateX(-50%)', 
           width: '280px', 
