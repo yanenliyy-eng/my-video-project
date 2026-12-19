@@ -31,10 +31,6 @@ export const App = () => {
   useEffect(() => {
     if (screen === 'playing' && !isEnded) {
       const timer = setTimeout(() => {
-        if (playerRef.current) {
-          playerRef.current.seekTo(0); 
-          playerRef.current.pause();   
-        }
         setIsEnded(true);
       }, 16500); 
       return () => clearTimeout(timer);
@@ -153,7 +149,7 @@ export const App = () => {
   if (screen === 'home') {
     return (
       <MobileContainer>
-        <img src={staticFile('home-bg-v2.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0 }} />
+        <img src={staticFile('home-bg-v2.jpg')} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'fill', zIndex: 0 }} />
         
         <div style={{ position: 'relative', zIndex: 2, width: '100%', height: '100%' }}>
           
@@ -222,6 +218,7 @@ export const App = () => {
         <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', position: 'relative' }}>
           
           <Player
+            key={isEnded ? 'ended' : 'playing'}
             ref={playerRef}
             component={MyComposition}
             inputProps={playerInputProps}
@@ -230,7 +227,7 @@ export const App = () => {
             compositionHeight={1920}
             fps={30}
             controls={false}
-            autoPlay={true}
+            autoPlay={!isEnded}
             moveToBeginningWhenEnded={false}
             style={{ width: '100%', height: '100%' }}
           />
@@ -258,10 +255,11 @@ export const App = () => {
             />
           </button>
 
+          {isEnded && (
           <div style={{ 
             position: 'absolute', bottom: '60px', left: '50%', transform: 'translateX(-50%)', 
-            display: 'flex', flexDirection: 'row', justifyContent: 'space-between', gap: '15px', 
-            zIndex: 99999, width: '85%'
+            display: 'flex', flexDirection: 'row', justifyContent: 'space-between', gap: '10px', 
+            zIndex: 99999, width: '68%'
           }}>
             <button 
               onClick={() => { 
@@ -269,9 +267,9 @@ export const App = () => {
                 setIsEnded(false); 
               }}
               style={{ 
-                flex: 1, padding: '14px 0', borderRadius: '8px', 
+                flex: 1, padding: '8px 0', borderRadius: '8px', 
                 backgroundColor: 'rgba(255,255,255,0.9)', border: '2px solid #C92A2A', 
-                color: '#C92A2A', cursor: 'pointer', fontWeight: 'bold', fontSize: '15px'
+                color: '#C92A2A', cursor: 'pointer', fontWeight: 'bold', fontSize: '13px'
               }}
             >
               重新选择
@@ -280,15 +278,16 @@ export const App = () => {
               onClick={handleDownload}
               disabled={isDownloading}
               style={{ 
-                flex: 1, padding: '14px 0', borderRadius: '8px', 
+                flex: 1, padding: '8px 0', borderRadius: '8px', 
                 backgroundColor: 'rgba(255,255,255,0.9)', border: '2px solid #C92A2A', 
                 color: '#C92A2A', cursor: isDownloading ? 'wait' : 'pointer', 
-                fontWeight: 'bold', fontSize: '15px', opacity: isDownloading ? 0.6 : 1
+                fontWeight: 'bold', fontSize: '13px', opacity: isDownloading ? 0.6 : 1
               }}
             >
               {isDownloading ? '生成中...' : '下载视频'}
             </button>
           </div>
+          )}
 
           {isEnded && (
             <>
@@ -296,7 +295,7 @@ export const App = () => {
                 Memories
               </div>
               <button 
-                onClick={() => { setIsEnded(false); if (playerRef.current) { playerRef.current.seekTo(0); playerRef.current.play(); } }}
+                onClick={() => setIsEnded(false)}
                 style={{ 
                   position: 'absolute', top: '30%', left: '50%', transform: 'translateX(-50%)', 
                   padding: '12px 30px', fontSize: '16px', borderRadius: '8px', 
@@ -320,8 +319,7 @@ export const App = () => {
         src={staticFile('machine1-bg.jpg')} 
         style={{ 
           position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', 
-          objectFit: 'cover', zIndex: 0,
-          paddingBottom: 'env(safe-area-inset-bottom)'
+          objectFit: 'fill', zIndex: 0
         }} 
       />
       
