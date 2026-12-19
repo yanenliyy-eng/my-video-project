@@ -29,12 +29,30 @@ export const App = () => {
   }, [screen]);
 
   useEffect(() => {
-    if (screen === 'playing' && !isEnded) {
-      const timer = setTimeout(() => {
-        setIsEnded(true);
-      }, 16500); 
-      return () => clearTimeout(timer);
+    if (screen !== 'playing' || isEnded) {
+      return;
     }
+
+    const player = playerRef.current;
+    if (!player) {
+      return;
+    }
+
+    let freezeTimer: number | undefined;
+
+    const handleEnded = () => {
+      freezeTimer = window.setTimeout(() => {
+        setIsEnded(true);
+      }, 1000);
+    };
+
+    player.addEventListener('ended', handleEnded);
+    return () => {
+      player.removeEventListener('ended', handleEnded);
+      if (freezeTimer !== undefined) {
+        window.clearTimeout(freezeTimer);
+      }
+    };
   }, [screen, isEnded]); 
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -217,28 +235,20 @@ export const App = () => {
       <MobileContainer>
         <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', position: 'relative', backgroundColor: '#000' }}>
           
-          {!isEnded && (
-            <Player
-              ref={playerRef}
-              component={MyComposition}
-              inputProps={playerInputProps}
-              durationInFrames={500}
-              compositionWidth={1080}
-              compositionHeight={1920}
-              fps={30}
-              controls={false}
-              autoPlay={true}
-              moveToBeginningWhenEnded={false}
-              style={{ width: '100%', height: '100%' }}
-            />
-          )}
-
-          {isEnded && (
-            <img
-              src={staticFile('machine1-bg.jpg')}
-              style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'fill', zIndex: 0 }}
-            />
-          )}
+          <Player
+            key={isEnded ? 'ended' : 'playing'}
+            ref={playerRef}
+            component={MyComposition}
+            inputProps={playerInputProps}
+            durationInFrames={500}
+            compositionWidth={1080}
+            compositionHeight={1920}
+            fps={30}
+            controls={false}
+            autoPlay={!isEnded}
+            moveToBeginningWhenEnded={false}
+            style={{ width: '100%', height: '100%' }}
+          />
 
           <button 
             onClick={() => { 
